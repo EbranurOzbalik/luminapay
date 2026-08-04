@@ -4,6 +4,10 @@ LuminaPay is a minimal React + TypeScript + Vite dApp demo for Stellar Testnet. 
 
 This project is built for the Stellar Journey to Mastery Level 1 - White Belt submission as a simple payment dApp.
 
+## Live Demo
+
+[Open LuminaPay on GitHub Pages](https://ebranurozbalik.github.io/luminapay/)
+
 ## Features
 
 - Detects whether Freighter is installed.
