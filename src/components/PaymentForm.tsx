@@ -4,7 +4,7 @@ import { ArrowRight, Send } from "lucide-react";
 type PaymentFormProps = {
   isWalletConnected: boolean;
   isSending: boolean;
-  onSend: (recipient: string, amount: string) => Promise<void>;
+  onSend: (recipient: string, amount: string) => Promise<boolean>;
 };
 
 export function PaymentForm({ isWalletConnected, isSending, onSend }: PaymentFormProps) {
@@ -13,7 +13,12 @@ export function PaymentForm({ isWalletConnected, isSending, onSend }: PaymentFor
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await onSend(recipient.trim(), amount.trim());
+    const sent = await onSend(recipient.trim(), amount.trim());
+
+    if (sent) {
+      setRecipient("");
+      setAmount("");
+    }
   }
 
   return (
@@ -29,6 +34,13 @@ export function PaymentForm({ isWalletConnected, isSending, onSend }: PaymentFor
       </div>
 
       {!isWalletConnected && <p className="panel-note">Connect Freighter to enable Testnet payments.</p>}
+      {isWalletConnected && (
+        <div className="readiness-list" aria-label="Payment readiness">
+          <span>Freighter connected</span>
+          <span>Testnet network</span>
+          <span>Horizon submit</span>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="payment-form">
         <label>

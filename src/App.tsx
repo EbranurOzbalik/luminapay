@@ -66,17 +66,17 @@ function App() {
     setResult(null);
   }
 
-  async function handleSend(recipient: string, amount: string) {
+  async function handleSend(recipient: string, amount: string): Promise<boolean> {
     if (!publicKey) {
       setError("Connect your Freighter wallet before sending XLM.");
-      return;
+      return false;
     }
 
     const validationError = validatePaymentInput(recipient, amount);
 
     if (validationError) {
       setError(validationError);
-      return;
+      return false;
     }
 
     setIsSending(true);
@@ -90,8 +90,10 @@ function App() {
 
       setResult(paymentResult);
       await refreshBalance(publicKey);
+      return true;
     } catch (caughtError) {
       setError(getErrorMessage(caughtError, "Payment failed."));
+      return false;
     } finally {
       setIsSending(false);
     }

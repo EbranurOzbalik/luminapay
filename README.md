@@ -15,6 +15,8 @@ This project is built for the Stellar Journey to Mastery Level 1 - White Belt su
 - Displays the connected Stellar public key.
 - Fetches and refreshes Testnet XLM balance from Horizon.
 - Sends Testnet XLM to a recipient address.
+- Copies the connected public key and submitted transaction hash.
+- Clears the payment form after a successful transaction.
 - Shows loading, success, and error states.
 - Responsive single-page UI.
 

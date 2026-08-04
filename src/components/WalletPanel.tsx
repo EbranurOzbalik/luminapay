@@ -1,4 +1,5 @@
-import { LogOut, RefreshCw, Wallet, Wifi, WifiOff } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy, LogOut, RefreshCw, Wallet, Wifi, WifiOff } from "lucide-react";
 
 type WalletPanelProps = {
   publicKey: string | null;
@@ -21,6 +22,18 @@ export function WalletPanel({
   onDisconnect,
   onRefreshBalance,
 }: WalletPanelProps) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopyAddress() {
+    if (!publicKey) {
+      return;
+    }
+
+    await navigator.clipboard.writeText(publicKey);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  }
+
   return (
     <section className="panel wallet-panel">
       <div className="panel-heading">
@@ -47,7 +60,13 @@ export function WalletPanel({
       {publicKey ? (
         <div className="wallet-details">
           <div className="address-block">
-            <span className="label">Public key</span>
+            <div className="label-row">
+              <span className="label">Public key</span>
+              <button type="button" className="icon-button" onClick={handleCopyAddress} aria-label="Copy public key">
+                {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
             <code>{publicKey}</code>
           </div>
 

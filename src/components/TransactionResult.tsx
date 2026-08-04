@@ -1,5 +1,6 @@
 import type { PaymentResult } from "../services/stellar";
-import { AlertTriangle, CheckCircle2, ExternalLink } from "lucide-react";
+import { useState } from "react";
+import { AlertTriangle, Check, CheckCircle2, Copy, ExternalLink } from "lucide-react";
 
 type TransactionResultProps = {
   error: string | null;
@@ -7,8 +8,20 @@ type TransactionResultProps = {
 };
 
 export function TransactionResult({ error, result }: TransactionResultProps) {
+  const [copied, setCopied] = useState(false);
+
   if (!error && !result) {
     return null;
+  }
+
+  async function handleCopyHash() {
+    if (!result?.hash) {
+      return;
+    }
+
+    await navigator.clipboard.writeText(result.hash);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
   }
 
   return (
@@ -32,7 +45,13 @@ export function TransactionResult({ error, result }: TransactionResultProps) {
           <div>
             <p className="eyebrow">Success</p>
             <h2>Transaction submitted</h2>
-            <p>Hash</p>
+            <div className="label-row result-label-row">
+              <p>Hash</p>
+              <button type="button" className="icon-button" onClick={handleCopyHash} aria-label="Copy transaction hash">
+                {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
             <code>{result?.hash}</code>
             <div className="result-meta">
               <span>Ledger: {result?.ledger}</span>
