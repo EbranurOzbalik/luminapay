@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { PaymentForm } from "./components/PaymentForm";
+import { SubmissionChecklist } from "./components/SubmissionChecklist";
 import { TransactionResult } from "./components/TransactionResult";
 import { WalletPanel } from "./components/WalletPanel";
 import { checkFreighterInstalled, connectFreighter, signWithFreighter } from "./services/freighter";
@@ -129,6 +130,13 @@ function App() {
           <small>Horizon endpoint ready</small>
         </div>
       </section>
+
+      <SubmissionChecklist
+        isFreighterInstalled={isFreighterInstalled}
+        publicKey={publicKey}
+        balance={balance}
+        transactionHash={result?.hash ?? null}
+      />
 
       <div className="content-grid">
         <WalletPanel
