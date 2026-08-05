@@ -19,6 +19,7 @@ This project is built for the Stellar Journey to Mastery Level 1 - White Belt su
 - Clears the payment form after a successful transaction.
 - Includes a White Belt submission readiness panel.
 - Provides quick amount buttons and live payment validation.
+- Shows a payment preview with estimated fee and remaining balance.
 - Shows loading, success, and error states.
 - Responsive single-page UI.
 

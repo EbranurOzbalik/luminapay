@@ -3,17 +3,29 @@ import { ArrowRight, CheckCircle2, Send } from "lucide-react";
 import { validatePaymentInput } from "../services/stellar";
 
 type PaymentFormProps = {
+  balance: string | null;
   isWalletConnected: boolean;
   isSending: boolean;
   onSend: (recipient: string, amount: string) => Promise<boolean>;
 };
 
-export function PaymentForm({ isWalletConnected, isSending, onSend }: PaymentFormProps) {
+const NETWORK_FEE_XLM = 0.00001;
+
+export function PaymentForm({ balance, isWalletConnected, isSending, onSend }: PaymentFormProps) {
   const [recipient, setRecipient] = useState("");
   const [amount, setAmount] = useState("");
   const quickAmounts = ["0.1", "1", "5", "25"];
   const validationMessage = recipient || amount ? validatePaymentInput(recipient.trim(), amount.trim()) : null;
   const isReadyToSend = isWalletConnected && !isSending && !validationMessage && Boolean(recipient && amount);
+  const parsedBalance = balance ? Number(balance) : null;
+  const parsedAmount = Number(amount);
+  const estimatedRemaining =
+    parsedBalance !== null && Number.isFinite(parsedBalance) && Number.isFinite(parsedAmount)
+      ? parsedBalance - parsedAmount - NETWORK_FEE_XLM
+      : null;
+  const safeMax =
+    parsedBalance !== null && Number.isFinite(parsedBalance) ? Math.max(parsedBalance - 1 - NETWORK_FEE_XLM, 0) : null;
+  const showPreview = isWalletConnected && recipient && amount && !validationMessage;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,6 +97,14 @@ export function PaymentForm({ isWalletConnected, isSending, onSend }: PaymentFor
               {quickAmount} XLM
             </button>
           ))}
+          <button
+            type="button"
+            className="amount-chip safe-max"
+            onClick={() => setAmount(formatXlm(safeMax ?? 0))}
+            disabled={!isWalletConnected || isSending || !safeMax}
+          >
+            Safe Max
+          </button>
         </div>
 
         <p className={validationMessage ? "form-hint warning" : "form-hint ready"}>
@@ -100,6 +120,36 @@ export function PaymentForm({ isWalletConnected, isSending, onSend }: PaymentFor
           )}
         </p>
 
+        {showPreview && (
+          <div className="payment-preview" aria-label="Payment preview">
+            <div className="preview-heading">
+              <strong>Payment preview</strong>
+              <span>Before Freighter signs</span>
+            </div>
+            <dl>
+              <div>
+                <dt>Recipient</dt>
+                <dd>{shorten(recipient)}</dd>
+              </div>
+              <div>
+                <dt>Amount</dt>
+                <dd>{formatXlm(parsedAmount)} XLM</dd>
+              </div>
+              <div>
+                <dt>Network fee</dt>
+                <dd>{NETWORK_FEE_XLM.toFixed(5)} XLM</dd>
+              </div>
+              <div>
+                <dt>Estimated remaining</dt>
+                <dd>{estimatedRemaining === null ? "Unknown" : `${formatXlm(estimatedRemaining)} XLM`}</dd>
+              </div>
+            </dl>
+            {estimatedRemaining !== null && estimatedRemaining < 1 && (
+              <p className="reserve-warning">Keep at least 1 XLM available for Stellar account reserves.</p>
+            )}
+          </div>
+        )}
+
         <button type="submit" className="primary" disabled={!isReadyToSend}>
           <ArrowRight size={18} aria-hidden="true" />
           {isSending ? "Sending..." : "Send XLM"}
@@ -107,4 +157,16 @@ export function PaymentForm({ isWalletConnected, isSending, onSend }: PaymentFor
       </form>
     </section>
   );
+}
+
+function shorten(value: string): string {
+  return `${value.slice(0, 6)}...${value.slice(-6)}`;
+}
+
+function formatXlm(value: number): string {
+  if (!Number.isFinite(value)) {
+    return "0";
+  }
+
+  return value.toFixed(7).replace(/\.?0+$/, "");
 }

@@ -149,7 +149,12 @@ function App() {
           onDisconnect={handleDisconnect}
           onRefreshBalance={() => refreshBalance()}
         />
-        <PaymentForm isWalletConnected={Boolean(publicKey)} isSending={isSending} onSend={handleSend} />
+        <PaymentForm
+          balance={balance}
+          isWalletConnected={Boolean(publicKey)}
+          isSending={isSending}
+          onSend={handleSend}
+        />
       </div>
 
       <TransactionResult error={error} result={result} />

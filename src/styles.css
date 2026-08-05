@@ -495,7 +495,7 @@ input:disabled {
 
 .quick-amounts {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.55rem;
 }
 
@@ -512,6 +512,12 @@ input:disabled {
   border-color: rgba(242, 184, 75, 0.34);
   background: rgba(242, 184, 75, 0.16);
   color: #ffe1a3;
+}
+
+.amount-chip.safe-max {
+  border-color: rgba(141, 228, 198, 0.18);
+  background: rgba(141, 228, 198, 0.09);
+  color: #c9f2e1;
 }
 
 .form-hint {
@@ -536,6 +542,82 @@ input:disabled {
   border: 1px solid rgba(242, 184, 75, 0.24);
   background: rgba(242, 184, 75, 0.1);
   color: #ffe1a3;
+}
+
+.payment-preview {
+  border: 1px solid rgba(141, 228, 198, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.055);
+  padding: 0.9rem;
+}
+
+.preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.preview-heading strong,
+.preview-heading span {
+  display: block;
+}
+
+.preview-heading strong {
+  color: #ffffff;
+}
+
+.preview-heading span {
+  color: #9ba8a0;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.payment-preview dl {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.payment-preview dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  padding: 0.62rem;
+}
+
+.payment-preview dt,
+.payment-preview dd {
+  margin: 0;
+}
+
+.payment-preview dt {
+  color: #aeb9b1;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.payment-preview dd {
+  color: #f4f7f4;
+  font-size: 0.86rem;
+  font-weight: 900;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.reserve-warning {
+  margin: 0.75rem 0 0;
+  border: 1px solid rgba(242, 184, 75, 0.24);
+  border-radius: 8px;
+  background: rgba(242, 184, 75, 0.1);
+  color: #ffe1a3;
+  padding: 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 800;
 }
 
 .button-row {
@@ -661,6 +743,12 @@ input:disabled {
   }
 }
 
+@media (max-width: 1040px) and (min-width: 841px) {
+  .quick-amounts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 520px) {
   .topbar {
     margin-bottom: 0.75rem;
@@ -703,5 +791,15 @@ input:disabled {
   .checklist-grid,
   .quick-amounts {
     grid-template-columns: 1fr;
+  }
+
+  .preview-heading,
+  .payment-preview dl div {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .payment-preview dd {
+    text-align: left;
   }
 }
