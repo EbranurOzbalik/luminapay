@@ -15,6 +15,10 @@ export type PaymentResult = {
   ledger: number;
 };
 
+export type FriendbotResult = {
+  hash: string;
+};
+
 export function validatePaymentInput(destinationPublicKey: string, amount: string): string | null {
   if (!destinationPublicKey) {
     return "Recipient address is required.";
@@ -53,6 +57,21 @@ export async function getNativeBalance(publicKey: string): Promise<string> {
     return nativeBalance.balance;
   } catch (error) {
     throw new Error(getStellarErrorMessage(error, "Could not load Testnet XLM balance."));
+  }
+}
+
+export async function fundTestnetAccount(publicKey: string): Promise<FriendbotResult> {
+  try {
+    const response = await fetch(`https://friendbot.stellar.org?addr=${encodeURIComponent(publicKey)}`);
+    const data = (await response.json()) as { hash?: string; detail?: string; title?: string };
+
+    if (!response.ok || !data.hash) {
+      throw new Error(data.detail || data.title || "Friendbot could not fund this account.");
+    }
+
+    return { hash: data.hash };
+  } catch (error) {
+    throw new Error(getStellarErrorMessage(error, "Could not fund this account with Friendbot."));
   }
 }
 

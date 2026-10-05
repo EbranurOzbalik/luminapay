@@ -14,6 +14,8 @@ This project is built for the Stellar Journey to Mastery Level 1 - White Belt su
 - Connects and disconnects a Freighter wallet.
 - Displays the connected Stellar public key.
 - Fetches and refreshes Testnet XLM balance from Horizon.
+- Funds the connected account with Friendbot on Testnet.
+- Opens the connected account on Stellar Expert Testnet explorer.
 - Sends Testnet XLM to a recipient address.
 - Copies the connected public key and submitted transaction hash.
 - Clears the payment form after a successful transaction.

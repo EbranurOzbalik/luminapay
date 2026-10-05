@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { Check, Copy, LogOut, RefreshCw, Wallet, Wifi, WifiOff } from "lucide-react";
+import { Check, Copy, ExternalLink, Gift, LogOut, RefreshCw, Wallet, Wifi, WifiOff } from "lucide-react";
 
 type WalletPanelProps = {
   publicKey: string | null;
   balance: string | null;
   isFreighterInstalled: boolean | null;
   isConnecting: boolean;
+  isFunding: boolean;
   isLoadingBalance: boolean;
+  fundingMessage: string | null;
   onConnect: () => void;
   onDisconnect: () => void;
+  onFundWithFriendbot: () => void;
   onRefreshBalance: () => void;
 };
 
@@ -17,9 +20,12 @@ export function WalletPanel({
   balance,
   isFreighterInstalled,
   isConnecting,
+  isFunding,
   isLoadingBalance,
+  fundingMessage,
   onConnect,
   onDisconnect,
+  onFundWithFriendbot,
   onRefreshBalance,
 }: WalletPanelProps) {
   const [copied, setCopied] = useState(false);
@@ -83,11 +89,25 @@ export function WalletPanel({
               <RefreshCw size={17} aria-hidden="true" />
               {isLoadingBalance ? "Refreshing..." : "Refresh Balance"}
             </button>
+            <button type="button" className="secondary" onClick={onFundWithFriendbot} disabled={isFunding}>
+              <Gift size={17} aria-hidden="true" />
+              {isFunding ? "Funding..." : "Fund with Friendbot"}
+            </button>
+            <a
+              className="action-link"
+              href={`https://stellar.expert/explorer/testnet/account/${publicKey}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLink size={17} aria-hidden="true" />
+              View Account
+            </a>
             <button type="button" className="ghost" onClick={onDisconnect}>
               <LogOut size={17} aria-hidden="true" />
               Disconnect Wallet
             </button>
           </div>
+          {fundingMessage && <p className="wallet-note">{fundingMessage}</p>}
         </div>
       ) : (
         <button

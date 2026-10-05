@@ -6,6 +6,7 @@ import { WalletPanel } from "./components/WalletPanel";
 import { checkFreighterInstalled, connectFreighter, signWithFreighter } from "./services/freighter";
 import {
   buildPaymentTransaction,
+  fundTestnetAccount,
   getNativeBalance,
   submitSignedTransaction,
   validatePaymentInput,
@@ -18,6 +19,8 @@ function App() {
   const [balance, setBalance] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [isLoadingBalance, setIsLoadingBalance] = useState(false);
+  const [isFunding, setIsFunding] = useState(false);
+  const [fundingMessage, setFundingMessage] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PaymentResult | null>(null);
@@ -65,6 +68,28 @@ function App() {
     setBalance(null);
     setError(null);
     setResult(null);
+    setFundingMessage(null);
+  }
+
+  async function handleFundWithFriendbot() {
+    if (!publicKey) {
+      setError("Connect your Freighter wallet before requesting Testnet XLM.");
+      return;
+    }
+
+    setIsFunding(true);
+    setError(null);
+    setFundingMessage(null);
+
+    try {
+      const fundingResult = await fundTestnetAccount(publicKey);
+      setFundingMessage(`Friendbot funded your account. Hash: ${fundingResult.hash.slice(0, 12)}...`);
+      await refreshBalance(publicKey);
+    } catch (caughtError) {
+      setFundingMessage(getErrorMessage(caughtError, "Friendbot funding failed."));
+    } finally {
+      setIsFunding(false);
+    }
   }
 
   async function handleSend(recipient: string, amount: string): Promise<boolean> {
@@ -144,9 +169,12 @@ function App() {
           balance={balance}
           isFreighterInstalled={isFreighterInstalled}
           isConnecting={isConnecting}
+          isFunding={isFunding}
           isLoadingBalance={isLoadingBalance}
+          fundingMessage={fundingMessage}
           onConnect={handleConnect}
           onDisconnect={handleDisconnect}
+          onFundWithFriendbot={handleFundWithFriendbot}
           onRefreshBalance={() => refreshBalance()}
         />
         <PaymentForm
