@@ -70,6 +70,20 @@ Preview the production build:
 npm run preview
 ```
 
+## Automated Checks
+
+Use Node.js 22 (also used by the deployment workflow). Run the service tests:
+
+```bash
+npm test
+```
+
+Tests cover Freighter detection and authorization, account/network changes before signing,
+XLM amount precision, Horizon error messages, and Friendbot failures and timeouts.
+Wallet and network responses are mocked: these checks do not send transactions or replace
+a manual Testnet check with the Freighter extension. GitHub Pages deployment runs these
+tests before building and publishing the app.
+
 ## Freighter Testnet Requirement
 
 Install the Freighter browser extension and switch it to Stellar Testnet before using LuminaPay. The connected account must exist on Testnet and hold Testnet XLM. You can fund a Testnet account with Friendbot from the Stellar Laboratory or other official Stellar Testnet tools.

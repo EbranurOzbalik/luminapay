@@ -71,17 +71,53 @@ export async function getNativeBalance(publicKey: string): Promise<string> {
 }
 
 export async function fundTestnetAccount(publicKey: string): Promise<FriendbotResult> {
-  try {
-    const response = await fetch(`https://friendbot.stellar.org?addr=${encodeURIComponent(publicKey)}`);
-    const data = (await response.json()) as { hash?: string; detail?: string; title?: string };
+  if (!StrKey.isValidEd25519PublicKey(publicKey)) {
+    throw new Error("Enter a valid Stellar public key before requesting Testnet XLM.");
+  }
 
-    if (!response.ok || !data.hash) {
-      throw new Error(data.detail || data.title || "Friendbot could not fund this account.");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const response = await fetch(`https://friendbot.stellar.org?addr=${encodeURIComponent(publicKey)}`, {
+      signal: controller.signal,
+    });
+    if (response.status === 429) {
+      throw new Error("Friendbot is receiving too many requests. Please wait before trying again.");
+    }
+    if (response.status >= 500) {
+      throw new Error("Friendbot is temporarily unavailable. Please try again later.");
     }
 
-    return { hash: data.hash };
+    let data: unknown;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("Friendbot returned an unreadable response. Refresh your balance before retrying.");
+    }
+    if (typeof data !== "object" || data === null) {
+      throw new Error("Friendbot returned an unexpected response. Refresh your balance before retrying.");
+    }
+    const result = data as { hash?: unknown; detail?: unknown; title?: unknown; successful?: unknown };
+
+    if (!response.ok || result.successful === false) {
+      const message = [result.detail, result.title].find((value) => typeof value === "string" && value.length > 0);
+      throw new Error(typeof message === "string" ? message : "Friendbot could not fund this account.");
+    }
+    if (typeof result.hash !== "string" || !/^[a-f0-9]{64}$/i.test(result.hash)) {
+      throw new Error("Friendbot did not return a transaction hash. Refresh your balance before retrying.");
+    }
+
+    return { hash: result.hash };
   } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error("Friendbot timed out. Refresh your balance before requesting funds again.");
+    }
+    if (error instanceof TypeError) {
+      throw new Error("Could not reach Friendbot. Check your connection and refresh your balance before retrying.");
+    }
     throw new Error(getStellarErrorMessage(error, "Could not fund this account with Friendbot."));
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
