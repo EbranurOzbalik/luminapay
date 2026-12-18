@@ -111,7 +111,7 @@ function App() {
 
     try {
       const transactionXdr = await buildPaymentTransaction(publicKey, recipient, amount);
-      const signedTransactionXdr = await signWithFreighter(transactionXdr);
+      const signedTransactionXdr = await signWithFreighter(transactionXdr, publicKey);
       const paymentResult = await submitSignedTransaction(signedTransactionXdr);
 
       setResult(paymentResult);

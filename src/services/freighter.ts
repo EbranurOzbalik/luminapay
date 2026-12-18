@@ -8,25 +8,14 @@ import {
 
 const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
 
-declare global {
-  interface Window {
-    freighter?: boolean;
-    freighterApi?: unknown;
-  }
-}
-
 export async function checkFreighterInstalled(): Promise<boolean> {
   if (typeof window === "undefined") {
     return false;
   }
 
-  if (window.freighter || window.freighterApi) {
-    return true;
-  }
-
   try {
     const connectionStatus = await isConnected();
-    return !connectionStatus.error;
+    return connectionStatus.isConnected === true && !connectionStatus.error;
   } catch {
     return false;
   }
@@ -40,21 +29,6 @@ export async function connectFreighter(): Promise<string> {
   }
 
   try {
-    const connected = await isConnected();
-
-    if (connected.isConnected) {
-      const currentAddress = await getAddress();
-
-      if (currentAddress.error) {
-        throw new Error(getFreighterErrorMessage(currentAddress.error, "Could not read wallet address."));
-      }
-
-      if (currentAddress.address) {
-        await assertFreighterTestnet();
-        return currentAddress.address;
-      }
-    }
-
     const access = await requestAccess();
 
     if (access.error) {
@@ -73,12 +47,27 @@ export async function connectFreighter(): Promise<string> {
   }
 }
 
-export async function signWithFreighter(transactionXdr: string): Promise<string> {
+export async function signWithFreighter(transactionXdr: string, sourcePublicKey: string): Promise<string> {
   try {
+    await assertFreighterTestnet();
+    const currentAddress = await getAddress();
+    if (currentAddress.error) {
+      throw new Error(getFreighterErrorMessage(currentAddress.error, "Could not read wallet address."));
+    }
+    if (currentAddress.address !== sourcePublicKey) {
+      throw new Error("The selected wallet account changed. Reconnect before sending XLM.");
+    }
     const result = await signTransaction(transactionXdr, {
       networkPassphrase: TESTNET_PASSPHRASE,
+      address: sourcePublicKey,
     });
 
+    if (result.error) {
+      throw new Error(getFreighterErrorMessage(result.error, "Transaction signing was cancelled or failed."));
+    }
+    if (result.signerAddress !== sourcePublicKey) {
+      throw new Error("The transaction was signed by a different account. Reconnect and try again.");
+    }
     if (!result.signedTxXdr) {
       throw new Error("Freighter did not return a signed transaction.");
     }
@@ -97,7 +86,7 @@ async function assertFreighterTestnet(): Promise<void> {
   }
 
   if (networkDetails.networkPassphrase !== TESTNET_PASSPHRASE) {
-    throw new Error("Freighter must be switched to Stellar Testnet before connecting.");
+    throw new Error("Switch Freighter to Stellar Testnet before connecting or signing.");
   }
 }
 
