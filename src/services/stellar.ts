@@ -42,6 +42,16 @@ export function validatePaymentInput(destinationPublicKey: string, amount: strin
     return "Amount must be at least 0.0000001 XLM.";
   }
 
+  if (!/^\d+(?:\.\d{1,7})?$/.test(amount)) {
+    return "Use a decimal amount with at most 7 decimal places (no exponent notation).";
+  }
+
+  const [whole, fraction = ""] = amount.split(".");
+  const stroops = BigInt(whole) * 10_000_000n + BigInt(fraction.padEnd(7, "0"));
+  if (stroops > 9_223_372_036_854_775_807n) {
+    return "Amount exceeds Stellar's maximum payment amount.";
+  }
+
   return null;
 }
 
@@ -81,6 +91,10 @@ export async function buildPaymentTransaction(
   amount: string,
 ): Promise<string> {
   try {
+    const validationError = validatePaymentInput(destinationPublicKey, amount);
+    if (validationError) {
+      throw new Error(validationError);
+    }
     const account = await server.loadAccount(sourcePublicKey);
 
     const transaction = new TransactionBuilder(account, {
@@ -117,25 +131,42 @@ export async function submitSignedTransaction(signedTransactionXdr: string): Pro
   }
 }
 
-function getStellarErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-
+export function getStellarErrorMessage(error: unknown, fallback: string): string {
   if (typeof error === "object" && error !== null && "response" in error) {
     const horizonError = error as {
-      response?: { data?: { title?: string; detail?: string; extras?: { result_codes?: unknown } } };
+      response?: { status?: number; data?: { title?: string; detail?: string; extras?: { result_codes?: { transaction?: string; operations?: string[] } } } };
     };
 
     const title = horizonError.response?.data?.title;
     const detail = horizonError.response?.data?.detail;
     const resultCodes = horizonError.response?.data?.extras?.result_codes;
 
+    const messages: Record<string, string> = {
+      op_underfunded: "Not enough spendable XLM. Leave room for account reserves, liabilities, and the network fee.",
+      op_no_destination: "The recipient account does not exist on Testnet. Fund it with Friendbot first.",
+      tx_insufficient_balance: "The account cannot cover the transaction fee and required reserve.",
+      tx_insufficient_fee: "The network requires a higher fee. Please try again later.",
+      tx_bad_seq: "The account changed since this transaction was built. Refresh the balance and try again.",
+      tx_bad_auth: "The signature does not match the source account. Reconnect your wallet.",
+      tx_too_late: "The transaction expired before submission. Create a new payment.",
+    };
+    const codes = [...(resultCodes?.operations ?? []), resultCodes?.transaction];
+    for (const code of codes) {
+      if (code && messages[code]) return messages[code];
+    }
+    if (horizonError.response?.status === 404) {
+      return "Account not found on Stellar Testnet. Fund the account with Friendbot first.";
+    }
+
     if (title || detail || resultCodes) {
       return [title, detail, resultCodes ? JSON.stringify(resultCodes) : undefined]
         .filter(Boolean)
         .join(" ");
     }
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
   }
 
   return fallback;
